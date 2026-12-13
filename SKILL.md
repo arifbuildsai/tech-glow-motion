@@ -15,16 +15,45 @@ description: >
 
 # Tech Glow Explainer
 
-Produce one short animated explainer MP4 (default 30s, 1920x1080) on the
-user's topic, always in the Tech Glow style defined in
-`references/tech-glow-style.md`. The style is fixed: never offer a style
-menu, never mix in another look. If the user asks for a different style,
-explain this skill is locked to Tech Glow and build anyway unless they insist.
+Produce one animated explainer MP4 (1920x1080) on the user's topic, always
+in the Tech Glow style defined in `references/tech-glow-style.md`. The style
+is fixed: never offer a style menu, never mix in another look. If the user
+asks for a different style, explain this skill is locked to Tech Glow and
+build anyway unless they insist.
+
+## Duration — anything the user wants
+
+Duration is a free parameter, not a fixed value. If the user doesn't state
+one, ask once (or infer it from context) — typical ranges:
+
+- **~15s** — social short / repo demo (one or two ideas).
+- **30–60s** — the sweet spot (default when nothing else fits).
+- **2–5 min** — full explainer. Use the multi-chapter pattern below; do not
+  cram 5 minutes of script into one continuous build.
+
+Sizing the script: ~2.3 words per second of speech (so 70 words ≈ 30s,
+140 ≈ 60s, ~450 ≈ 3.5 min). For long videos, split the script into
+**chapters** — groups of 6–10 beats, each with its own mini-arc
+(setup → diagram → payoff) — and keep every scene's text density the same
+as the short format.
+
+Long-video pattern (60s+):
+
+- Reuse the same background stage for the whole video (never restart it).
+- Add a chapter kicker (e.g. "02 · RETRIEVER") at the top-left of each
+  chapter's first scene; it exits with that scene.
+- Between chapters, do a soft transition: the current scene's children exit
+  (`opacity 0, power2.in`), the next chapter's title beats in — no hard cuts.
+- Re-anchor the diagram grammar every chapter: input enters left, travels
+  right, answer/payoff lands. Familiar rhythm, new content.
+- For very long videos (>90s) consider a subtle progress marker (thin
+  gradient bar across the bottom, growing with the timeline — deterministic,
+  driven by the same timeline).
 
 ## Pipeline (do all steps, in order)
 
-1. **Topic & script.** Write a VO script sized to the target duration:
-   ~2.3 words per second of speech (70 words ≈ 28s). Short, declarative
+1. **Topic & script.** Write a VO script sized to the target duration
+   (~2.3 words per second; see "Duration" above). Short, declarative
    sentences. Show the script to the user before any audio work if the topic
    or angle is ambiguous; otherwise proceed.
 2. **Voiceover (the user's voice).** Ask once which route they want:
@@ -85,12 +114,18 @@ architecture.
   motion: cards pop with `back.out`, pulses travel on connector SVG paths via
   `attr: {cx, cy}` tweens, typing effects use sequential `tl.set(...textContent)`.
 - Leave ~0.5s of hold after the last word before `data-duration` ends.
+- Length is not a limit on the timeline: it is one paused GSAP timeline from
+  0 to `data-duration` regardless of video length. All duration values
+  (ambient drift, camera push) scale with the video's length, not to fixed
+  constants — e.g. camera push `scale 1.0 → 1.06` over the FULL duration.
 
 ## What not to do
 
 - Do not change palette, fonts, card chrome, or motion vocabulary (that is
   the style; breaking them makes it no longer Tech Glow).
 - Do not pick or offer styles, mood boards, or "which look do you want".
+- Do not assume a fixed duration (15s, 30s, 60s) — always size to what the
+  user asked for, or ask once if they didn't say.
 - Do not use any voice, API key or account that belongs to this skill or its
   author. The user's key and voice are the only TTS route; their own audio
   file is the other. Never ask them to use a specific persona voice.

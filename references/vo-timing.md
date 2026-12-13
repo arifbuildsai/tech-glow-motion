@@ -52,10 +52,17 @@ audio duration) before building beats.
 ## Duration rule
 
 Final video duration = max(target, VO length + 1s hold). If the VO exceeds
-the target, cut words from the script and regenerate (Route B) or ask the
-user to re-record (Route A) — never stretch, pitch-shift or speed up the
-audio. If the VO is shorter than the target, extend holds and let the final
-payoff scene breathe.
+the target, either cut words from the script and regenerate (Route B), or —
+if the user is attached to their recording (Route A) — extend the video's
+`data-duration` to fit the audio and redistribute holds. Never stretch,
+pitch-shift or speed up the audio. If the VO is shorter than the target,
+extend holds and let the final payoff scene breathe.
+
+For long videos (60s+), a single uninterrupted TTS generation is fine if the
+provider supports it; otherwise generate chapter by chapter (one file per
+chapter, each with its own `words.json`), concatenate the audio
+(`ffmpeg concat`), and rebase the later chapters' word times by the running
+offset before building beats.
 
 ## Using the timings
 
