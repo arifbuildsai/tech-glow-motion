@@ -1,0 +1,429 @@
+<!doctype html>
+<!-- Tech Glow Explainer template (verified build: RAG explainer, D:\OpenCode\Training\rag-video).
+     Copy this file as the new project's index.html, copy assets/fonts/ and the new
+     assets/vo.mp3 beside it, then EDIT content + beat times only:
+       - rewrite the six scene DOM blocks (s1..s6) for the new script's beats
+       - retime every timeline beat against the new words.json
+       - rewrite the nine caption sections (keep the inner <span>!)
+     Do NOT restructure: bg/audio/scene slots/captions track/timeline registration. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>RAG Explainer — Tech Glow</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Space Grotesk";
+        src: url("assets/fonts/space-grotesk.ttf") format("truetype");
+        font-weight: 300 700;
+      }
+      @font-face {
+        font-family: "Inter";
+        src: url("assets/fonts/inter.ttf") format("truetype");
+        font-weight: 100 900;
+      }
+      :root {
+        --base: #0a0f2c;
+        --blue: #3b6cff;
+        --cyan: #26c9d5;
+        --magenta: #e14eff;
+        --ink: #eaf0ff;
+        --dim: #8fa0c9;
+      }
+      body { margin: 0; background: #05071a; overflow: hidden; }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--base);
+        font-family: "Inter", system-ui, sans-serif;
+        color: var(--ink);
+      }
+      .clip { position: absolute; inset: 0; }
+      /* ---------- background ---------- */
+      #bg {
+        position: absolute; inset: 0;
+        background:
+          radial-gradient(1200px 700px at 70% 20%, #1a2456 0%, transparent 60%),
+          radial-gradient(900px 600px at 20% 80%, #131b45 0%, transparent 65%),
+          var(--base);
+      }
+      #grid {
+        position: absolute; left: -10%; right: -10%; bottom: 0; height: 55%;
+        background-image:
+          linear-gradient(to right, rgba(59,108,255,0.22) 1px, transparent 1px),
+          linear-gradient(to top, rgba(59,108,255,0.16) 1px, transparent 1px);
+        background-size: 120px 90px;
+        transform: perspective(900px) rotateX(62deg);
+        transform-origin: 50% 100%;
+        mask-image: linear-gradient(to top, black 55%, transparent 100%);
+        -webkit-mask-image: linear-gradient(to top, black 55%, transparent 100%);
+      }
+      .glow-orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.35; }
+      #orb-a { width: 520px; height: 520px; left: -140px; top: 120px; background: radial-gradient(circle, #3b6cff 0%, transparent 70%); }
+      #orb-b { width: 460px; height: 460px; right: -120px; top: -120px; background: radial-gradient(circle, #26c9d5 0%, transparent 70%); }
+      #orb-c { width: 420px; height: 420px; right: 240px; bottom: -160px; background: radial-gradient(circle, #e14eff 0%, transparent 70%); opacity: 0.22; }
+      #particles { position: absolute; inset: 0; }
+      .particle { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: rgba(180,205,255,0.7); box-shadow: 0 0 8px 2px rgba(59,108,255,0.6); }
+      #vignette { position: absolute; inset: 0; background: radial-gradient(1300px 800px at 50% 45%, transparent 55%, rgba(3,5,20,0.55) 100%); }
+      /* ---------- shared type ---------- */
+      .grad {
+        background: linear-gradient(92deg, #6ea8ff 0%, #26c9d5 55%, #e14eff 110%);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+      }
+      .headline {
+        font-family: "Space Grotesk", "Inter", sans-serif; font-weight: 700;
+        font-size: 108px; letter-spacing: -0.03em; line-height: 1.05;
+      }
+      .kicker {
+        font-family: "Space Grotesk", sans-serif; font-weight: 500; font-size: 30px;
+        letter-spacing: 0.32em; text-transform: uppercase; color: var(--cyan);
+      }
+      /* ---------- cards / nodes ---------- */
+      .card {
+        background: rgba(12, 18, 48, 0.88);
+        border: 1px solid rgba(59, 108, 255, 0.55);
+        box-shadow: 0 0 26px rgba(59, 108, 255, 0.28), inset 0 0 18px rgba(59,108,255,0.10);
+        border-radius: 18px;
+      }
+      .card.cyan { border-color: rgba(38, 201, 213, 0.55); box-shadow: 0 0 26px rgba(38,201,213,0.25), inset 0 0 18px rgba(38,201,213,0.08); }
+      .card.mag { border-color: rgba(225, 78, 255, 0.55); box-shadow: 0 0 26px rgba(225,78,255,0.28), inset 0 0 18px rgba(225,78,255,0.10); }
+      .node-label {
+        font-family: "Space Grotesk", sans-serif; font-weight: 500; font-size: 26px;
+        letter-spacing: 0.18em; text-transform: uppercase; color: var(--cyan);
+      }
+      .node-title {
+        font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 40px; color: var(--ink);
+      }
+      .mini {
+        font-size: 21px; color: var(--dim); line-height: 1.45;
+      }
+      svg.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+      .wire { stroke: rgba(59,108,255,0.7); stroke-width: 2.5; fill: none; }
+      .pulse { r: 7; fill: #bfe8ff; }
+      .errline {
+        position: absolute; left: 6%; right: 6%; top: 50%; height: 8px; border-radius: 6px;
+        background: #ff3b5c; box-shadow: 0 0 22px rgba(255,59,92,0.8); transform-origin: 0% 50%;
+      }
+      /* ---------- captions ---------- */
+      .cap {
+        position: absolute; left: 0; right: 0; bottom: 54px;
+        display: flex; justify-content: center;
+        font-size: 40px; font-weight: 600; letter-spacing: 0.01em;
+        color: #f2f6ff; text-shadow: 0 2px 14px rgba(4,8,26,0.9);
+        padding: 0 80px; text-align: center;
+      }
+      .cap b { color: #7fd8ff; font-weight: 800; }
+      /* scene wrappers for inner animation */
+      .s1-h1 span { display: inline-block; }
+      .strike { position: absolute; left: 40px; right: 40px; top: 50%; height: 7px; border-radius: 6px; background: #ff3b5c; box-shadow: 0 0 20px rgba(255,59,92,0.8); transform: scaleX(0); transform-origin: 0% 50%; }
+      .rag-title { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 300px; letter-spacing: -0.02em; line-height: 1; }
+      .numtile { font-family: "Space Grotesk", monospace; font-weight: 500; font-size: 22px; color: #9fe9ff; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-width="1920"
+      data-height="1080"
+      data-duration="30"
+    >
+      <!-- background -->
+      <div id="bg">
+        <div id="grid"></div>
+        <div id="orb-a" class="glow-orb" data-layout-allow-overflow></div>
+        <div id="orb-b" class="glow-orb" data-layout-allow-overflow></div>
+        <div id="orb-c" class="glow-orb" data-layout-allow-overflow></div>
+        <div id="particles"></div>
+        <div id="vignette"></div>
+      </div>
+      <audio id="vo" src="assets/vo.mp3" data-start="0" data-duration="28.24" data-volume="1"></audio>
+
+      <!-- ============ S1: hallucination (0 – 2.32) ============ -->
+      <section id="s1" class="clip" data-start="0" data-duration="2.32">
+        <div id="s1-inner" style="position:absolute; inset:0; display:grid; place-items:center;">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:34px;">
+            <div id="s1-h1" class="headline"><span>AI</span>&nbsp;<span>sometimes</span>&nbsp;<span>makes</span>&nbsp;<span>things</span>&nbsp;<span>up.</span></div>
+            <div id="s1-card" class="card mag" style="position:relative; padding:26px 44px; min-width:760px; text-align:center;">
+              <div style="font-size:30px; color:#ffb3c4;" data-layout-ignore>“The capital of France is <b>London</b>.”</div>
+              <div id="s1-strike" class="strike"></div>
+              <div id="s1-x" style="position:absolute; right:-20px; top:-20px; width:56px; height:56px; border-radius:50%; background:#ff3b5c; display:grid; place-items:center; font-size:34px; font-weight:800; color:white; box-shadow:0 0 24px rgba(255,59,92,0.8);">✕</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ S2: RAG is the fix (2.32 – 6.72) ============ -->
+      <section id="s2" class="clip" data-start="2.32" data-duration="4.4">
+        <div id="s2-inner" style="position:absolute; inset:0; display:grid; place-items:center;">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:18px;">
+            <div id="s2-rag" class="rag-title grad">RAG</div>
+            <div id="s2-sub" style="font-size:34px; color:var(--dim);">Retrieval-Augmented Generation</div>
+            <div id="s2-book" class="card cyan" style="margin-top:26px; padding:22px 40px; display:flex; align-items:center; gap:18px;">
+              <div style="font-size:44px;">📖</div>
+              <div class="node-title" style="font-size:38px;">An <span class="grad">open-book exam</span> for AI</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ S3: documents → embeddings → vector DB (6.72 – 14.32) ============ -->
+      <section id="s3" class="clip" data-start="6.72" data-duration="7.6">
+        <div id="s3-inner" style="position:absolute; inset:0;">
+          <svg class="wires" viewBox="0 0 1920 1080">
+            <path id="s3-w1" class="wire" d="M 520 540 C 620 540, 620 540, 760 540"/>
+            <path id="s3-w2" class="wire" d="M 1060 540 C 1160 540, 1160 540, 1300 540"/>
+            <circle id="s3-p1" class="pulse" cx="520" cy="540"/>
+            <circle id="s3-p2" class="pulse" cx="1060" cy="540"/>
+          </svg>
+
+          <div id="s3-docs" style="position:absolute; left:300px; top:430px; display:flex; flex-direction:column; gap:12px;">
+            <div class="card" style="width:220px; height:66px; padding:10px 18px; display:flex; align-items:center; gap:12px;"><span style="font-size:26px;">📄</span><span class="mini">manual.pdf</span></div>
+            <div class="card" style="width:220px; height:66px; padding:10px 18px; display:flex; align-items:center; gap:12px;"><span style="font-size:26px;">📄</span><span class="mini">faq.docx</span></div>
+            <div class="card" style="width:220px; height:66px; padding:10px 18px; display:flex; align-items:center; gap:12px;"><span style="font-size:26px;">📄</span><span class="mini">policy.md</span></div>
+          </div>
+          <div id="s3-docs-label" class="node-label" style="position:absolute; left:300px; top:680px; width:220px; text-align:center;">Your documents</div>
+
+          <div id="s3-chunks" style="position:absolute; left:760px; top:398px; display:grid; grid-template-columns: 130px 130px; gap:14px;">
+            <div class="card cyan" style="height:64px;"></div>
+            <div class="card cyan" style="height:64px;"></div>
+            <div class="card cyan" style="height:64px;"></div>
+            <div class="card cyan" style="height:64px;"></div>
+          </div>
+          <div id="s3-chunks-label" class="node-label" style="position:absolute; left:760px; top:680px; width:274px; text-align:center;">Chunks</div>
+
+          <div id="s3-tiles" style="position:absolute; left:1100px; top:398px; display:grid; grid-template-columns: 200px; gap:12px;">
+            <div class="card mag numtile" style="height:52px; padding:10px 16px;">[ 0.42, −0.13, 0.87 … ]</div>
+            <div class="card mag numtile" style="height:52px; padding:10px 16px;">[ −0.05, 0.66, 0.21 … ]</div>
+            <div class="card mag numtile" style="height:52px; padding:10px 16px;">[ 0.31, 0.02, −0.74 … ]</div>
+          </div>
+          <div id="s3-tiles-label" class="node-label" style="position:absolute; left:1100px; top:668px; width:200px; text-align:center; color:var(--magenta);">Embeddings</div>
+
+          <div id="s3-db" class="card" style="position:absolute; left:1420px; top:440px; width:300px; padding:26px 30px; text-align:center;">
+            <div style="font-size:44px; margin-bottom:8px;">🗄️</div>
+            <div class="node-title">Vector DB</div>
+            <div class="mini" style="margin-top:6px;">meaning, searchable</div>
+          </div>
+
+          <div id="s3-cap-extra" class="mini" style="position:absolute; left:0; right:0; top:212px; text-align:center; font-size:30px; color:var(--ink); opacity:0;">numbers that <b style="color:#7fd8ff;">capture meaning</b></div>
+        </div>
+      </section>
+
+      <!-- ============ S4: question → retriever (14.32 – 20.84) ============ -->
+      <section id="s4" class="clip" data-start="14.32" data-duration="6.52">
+        <div id="s4-inner" style="position:absolute; inset:0;">
+          <svg class="wires" viewBox="0 0 1920 1080">
+            <path id="s4-w1" class="wire" d="M 620 560 C 780 560, 780 560, 940 560"/>
+            <circle id="s4-p1" class="pulse" cx="620" cy="560"/>
+            <circle id="s4-p2" class="pulse" cx="620" cy="560"/>
+            <circle id="s4-p3" class="pulse" cx="620" cy="560"/>
+          </svg>
+
+          <div id="s4-q" class="card" style="position:absolute; left:300px; top:490px; padding:22px 34px; max-width:340px;">
+            <div class="mini" style="color:#cdd9ff;">❓ “What’s our refund policy?”</div>
+          </div>
+
+          <div id="s4-ret" class="card cyan" style="position:absolute; left:940px; top:490px; width:300px; padding:26px 30px; text-align:center;">
+            <div style="font-size:44px; margin-bottom:8px;">🔎</div>
+            <div class="node-title">Retriever</div>
+            <div class="mini" style="margin-top:6px;">finds the relevant chunks</div>
+          </div>
+
+          <div id="s4-lib" class="card mag" style="position:absolute; left:940px; top:680px; width:300px; padding:16px 24px; text-align:center; opacity:0;">
+            <div class="mini" style="color:#f4c9ff;">like a librarian pulling the right pages 📚</div>
+          </div>
+
+          <div id="s4-db-mini" class="card" style="position:absolute; left:300px; top:660px; padding:14px 26px; text-align:center;">
+            <div class="mini">🗄️ Vector DB · 4 chunks</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ S5: model answers (20.84 – 25.28) ============ -->
+      <section id="s5" class="clip" data-start="20.84" data-duration="4.44">
+        <div id="s5-inner" style="position:absolute; inset:0;">
+          <svg class="wires" viewBox="0 0 1920 1080">
+            <path id="s5-w1" class="wire" d="M 700 540 C 830 540, 830 540, 960 540"/>
+            <circle id="s5-p1" class="pulse" cx="700" cy="540"/>
+          </svg>
+
+          <div id="s5-chunks" style="position:absolute; left:480px; top:410px; display:flex; flex-direction:column; gap:14px;">
+            <div class="card cyan" style="width:220px; height:64px; display:flex; align-items:center; padding:0 20px;"><span class="mini" data-layout-ignore>chunk · refund §2</span></div>
+            <div class="card cyan" style="width:220px; height:64px; display:flex; align-items:center; padding:0 20px;"><span class="mini" data-layout-ignore>chunk · returns §4</span></div>
+          </div>
+
+          <div id="s5-model" class="card" style="position:absolute; left:960px; top:420px; width:320px; padding:30px 32px; text-align:center;">
+            <div style="font-size:48px; margin-bottom:8px;">🧠</div>
+            <div class="node-title">Language model</div>
+            <div class="mini" style="margin-top:6px;">reads the pages</div>
+          </div>
+
+          <div id="s5-ans" class="card cyan" style="position:absolute; left:1340px; top:430px; width:340px; padding:22px 28px;">
+            <div id="s5-ans-text" style="font-size:26px; color:#dffcff; line-height:1.4;">Refunds take 14 days<span id="s5-caret">▍</span></div>
+            <div id="s5-cite" style="margin-top:14px; display:flex; gap:10px; opacity:0;">
+              <span class="card mag" style="padding:6px 14px; font-size:19px; border-radius:10px;" data-layout-ignore>📄 refund §2</span>
+              <span class="card mag" style="padding:6px 14px; font-size:19px; border-radius:10px;" data-layout-ignore>📄 returns §4</span>
+            </div>
+          </div>
+
+          <div id="s5-notmem" class="mini" style="position:absolute; left:960px; top:660px; width:320px; text-align:center; color:var(--dim); opacity:0;" data-layout-ignore>from your documents — <s>not its memory</s></div>
+        </div>
+      </section>
+
+      <!-- ============ S6: payoff (25.28 – 30) ============ -->
+      <section id="s6" class="clip" data-start="25.28" data-duration="4.72">
+        <div id="s6-inner" style="position:absolute; inset:0; display:grid; place-items:center;">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:30px;">
+            <div id="s6-l1" class="headline grad" style="font-size:130px;">Real sources.</div>
+            <div id="s6-l2" class="headline" style="font-size:96px; color:var(--ink);">Fewer <span id="s6-halo">hallucinations</span>.</div>
+            <div id="s6-chip" class="card cyan" style="padding:14px 34px; opacity:0;">
+              <span class="node-label" style="font-size:26px;">RAG · grounded answers ✓</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ captions track ============ -->
+      <section class="clip" data-start="0" data-duration="2.32" data-track-index="9">
+        <div class="cap"><span>AI sometimes <b>makes things up</b>.</span></div>
+      </section>
+      <section class="clip" data-start="2.32" data-duration="1.88" data-track-index="9">
+        <div class="cap"><span><b>RAG</b> is the fix.</span></div>
+      </section>
+      <section class="clip" data-start="4.2" data-duration="2.52" data-track-index="9">
+        <div class="cap"><span>An <b>open-book exam</b> for AI.</span></div>
+      </section>
+      <section class="clip" data-start="6.72" data-duration="5.52" data-track-index="9">
+        <div class="cap"><span>Your documents → <b>chunks</b> → <b>embeddings</b> — numbers that capture meaning</span></div>
+      </section>
+      <section class="clip" data-start="12.24" data-duration="2.08" data-track-index="9">
+        <div class="cap"><span>…stored in a <b>vector database</b>.</span></div>
+      </section>
+      <section class="clip" data-start="14.32" data-duration="3.92" data-track-index="9">
+        <div class="cap"><span>When you ask, the <b>retriever</b> grabs the most relevant chunks</span></div>
+      </section>
+      <section class="clip" data-start="18.24" data-duration="2.6" data-track-index="9">
+        <div class="cap"><span>like a <b>librarian</b> pulling the right pages.</span></div>
+      </section>
+      <section class="clip" data-start="20.84" data-duration="4.44" data-track-index="9">
+        <div class="cap"><span>The model answers from <b>your documents</b> — not its memory.</span></div>
+      </section>
+      <section class="clip" data-start="25.28" data-duration="4.72" data-track-index="9">
+        <div class="cap"><span><b>Real sources.</b> Fewer hallucinations.</span></div>
+      </section>
+    </div>
+
+    <script>
+      // deterministic particle field (no Math.random at render time)
+      const seeds = [13, 29, 71, 97, 131, 163, 197, 227, 263, 311, 353, 401, 443, 487, 541, 599];
+      const parts = document.getElementById("particles");
+      seeds.forEach((s, i) => {
+        const p = document.createElement("div");
+        p.className = "particle";
+        const x = (s * 137) % 1880 + 20;
+        const y = (s * 53) % 1000 + 40;
+        const d = 6 + (s % 7);
+        p.style.left = x + "px";
+        p.style.top = y + "px";
+        p.dataset.dx = ((i % 2) * 2 - 1) * (30 + (s % 50));
+        p.dataset.dy = -(20 + (s % 40));
+        p.dataset.dur = d;
+        parts.appendChild(p);
+      });
+
+      const tl = gsap.timeline({ paused: true });
+
+      // ---- ambient drift (whole video) ----
+      tl.fromTo("#orb-a", { x: 0, y: 0 }, { x: 70, y: -40, duration: 30, ease: "none" }, 0);
+      tl.fromTo("#orb-b", { x: 0, y: 0 }, { x: -60, y: 50, duration: 30, ease: "none" }, 0);
+      tl.fromTo("#orb-c", { x: 0, y: 0 }, { x: -80, y: -60, duration: 30, ease: "none" }, 0);
+      gsap.utils.toArray(".particle").forEach((p) => {
+        tl.fromTo(p,
+          { x: 0, y: 0, opacity: 0.15 },
+          { x: Number(p.dataset.dx), y: Number(p.dataset.dy), opacity: 0.7, duration: Number(p.dataset.dur), yoyo: true, repeat: 4, ease: "sine.inOut" }, 0);
+      });
+      tl.fromTo("#root", { scale: 1.0 }, { scale: 1.045, duration: 30, ease: "none", transformOrigin: "50% 46%" }, 0);
+
+      // ================= S1 (0 – 2.32) =================
+      tl.from("#s1-h1 span", { y: 46, opacity: 0, duration: 0.45, stagger: 0.09, ease: "power3.out" }, 0.05);
+      tl.from("#s1-card", { y: 40, opacity: 0, duration: 0.45, ease: "power3.out" }, 0.8);
+      tl.fromTo("#s1-strike", { scaleX: 0 }, { scaleX: 1, duration: 0.28, ease: "power3.in" }, 1.5);
+      tl.from("#s1-x", { scale: 0, duration: 0.3, ease: "back.out(3)" }, 1.68);
+      tl.to("#s1-inner", { x: 8, duration: 0.05, repeat: 4, yoyo: true, ease: "none" }, 1.72);
+      tl.to("#s1-card", { borderColor: "rgba(255,59,92,0.9)", boxShadow: "0 0 40px rgba(255,59,92,0.5), inset 0 0 18px rgba(255,59,92,0.12)", duration: 0.3 }, 1.5);
+      tl.to("#s1-inner", { opacity: 0, y: -24, duration: 0.3, ease: "power2.in" }, 2.05);
+
+      // ================= S2 (2.32 – 6.72) =================
+      tl.fromTo("#s2-rag", { scale: 2.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "power4.out" }, 2.32);
+      tl.fromTo("#s2-rag", { filter: "brightness(2.4)" }, { filter: "brightness(1)", duration: 0.6 }, 2.32);
+      tl.from("#s2-sub", { y: 24, opacity: 0, duration: 0.4, ease: "power3.out" }, 2.9);
+      tl.from("#s2-book", { y: 44, opacity: 0, duration: 0.45, ease: "power3.out" }, 4.2);
+      tl.to("#s2-book", { boxShadow: "0 0 44px rgba(38,201,213,0.45), inset 0 0 18px rgba(38,201,213,0.12)", duration: 0.5 }, 4.6);
+      tl.fromTo("#s2-rag", { x: 0 }, { x: -14, duration: 0.1, repeat: 3, yoyo: true, ease: "none" }, 4.56);
+      tl.to("#s2-inner", { opacity: 0, scale: 0.94, duration: 0.32, ease: "power2.in" }, 6.42);
+
+      // ================= S3 (6.72 – 14.32) =================
+      tl.from("#s3-docs .card", { x: -60, opacity: 0, duration: 0.4, stagger: 0.12, ease: "power3.out" }, 6.9);
+      tl.from("#s3-docs-label", { opacity: 0, duration: 0.3 }, 7.3);
+      tl.fromTo("#s3-p1", { attr: { cx: 520 }, opacity: 0 }, { attr: { cx: 760 }, opacity: 1, duration: 0.45, ease: "power1.in" }, 7.55);
+      tl.to("#s3-p1", { opacity: 0, duration: 0.15 }, 8.0);
+      tl.from("#s3-chunks .card", { scale: 0.3, opacity: 0, duration: 0.4, stagger: 0.09, ease: "back.out(2.4)" }, 7.7);
+      tl.from("#s3-chunks-label", { opacity: 0, duration: 0.3 }, 8.2);
+      tl.to(["#s3-chunks", "#s3-chunks-label"], { opacity: 0, x: -20, duration: 0.35, ease: "power2.in" }, 9.4);
+      tl.from("#s3-tiles .card", { y: 40, opacity: 0, duration: 0.4, stagger: 0.12, ease: "power3.out" }, 9.56);
+      tl.from("#s3-tiles-label", { opacity: 0, duration: 0.3 }, 10.0);
+      tl.to("#s3-cap-extra", { opacity: 1, duration: 0.4 }, 10.5);
+      tl.to("#s3-tiles .card", { boxShadow: "0 0 34px rgba(225,78,255,0.45), inset 0 0 18px rgba(225,78,255,0.14)", duration: 0.4, stagger: 0.1 }, 10.55);
+      tl.to("#s3-cap-extra", { opacity: 0, duration: 0.35 }, 12.0);
+      tl.from("#s3-db", { x: 90, opacity: 0, duration: 0.5, ease: "power3.out" }, 12.1);
+      tl.fromTo("#s3-p2", { attr: { cx: 1060 }, opacity: 0 }, { attr: { cx: 1300 }, opacity: 1, duration: 0.45, ease: "power1.in" }, 12.5);
+      tl.to("#s3-p2", { opacity: 0, duration: 0.15 }, 12.95);
+      tl.to("#s3-tiles .card", { x: 290, opacity: 0, duration: 0.5, stagger: 0.08, ease: "power2.in" }, 12.5);
+      tl.to("#s3-docs", { opacity: 0.35, x: -14, duration: 0.4 }, 13.2);
+      tl.to("#s3-inner", { opacity: 0, duration: 0.3, ease: "power2.in" }, 14.05);
+
+      // ================= S4 (14.32 – 20.84) =================
+      tl.from("#s4-q", { y: -60, opacity: 0, duration: 0.45, ease: "power3.out" }, 14.5);
+      tl.from("#s4-db-mini", { y: 40, opacity: 0, duration: 0.4, ease: "power3.out" }, 14.7);
+      tl.from("#s4-ret", { scale: 0.6, opacity: 0, duration: 0.45, ease: "back.out(2.2)" }, 15.7);
+      tl.to("#s4-w1", { strokeDasharray: "220 440", strokeDashoffset: 220, duration: 0.01 }, 16.3);
+      tl.fromTo("#s4-p1", { attr: { cx: 620 }, opacity: 0 }, { attr: { cx: 940 }, opacity: 1, duration: 0.4, ease: "power1.in" }, 16.4);
+      tl.fromTo("#s4-p2", { attr: { cx: 620 }, opacity: 0 }, { attr: { cx: 940 }, opacity: 1, duration: 0.4, ease: "power1.in" }, 16.7);
+      tl.fromTo("#s4-p3", { attr: { cx: 620 }, opacity: 0 }, { attr: { cx: 940 }, opacity: 1, duration: 0.4, ease: "power1.in" }, 17.0);
+      tl.to("#s4-ret", { boxShadow: "0 0 40px rgba(38,201,213,0.5), inset 0 0 18px rgba(38,201,213,0.14)", duration: 0.4 }, 16.5);
+      tl.fromTo("#s4-lib", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 18.4);
+      tl.to("#s4-lib", { scale: 1.04, duration: 0.5, yoyo: true, repeat: 1, ease: "sine.inOut" }, 19.3);
+      tl.to("#s4-inner", { opacity: 0, duration: 0.3, ease: "power2.in" }, 20.56);
+
+      // ================= S5 (20.84 – 25.28) =================
+      tl.from("#s5-chunks .card", { x: -60, opacity: 0, duration: 0.4, stagger: 0.1, ease: "power3.out" }, 20.95);
+      tl.from("#s5-model", { scale: 0.7, opacity: 0, duration: 0.45, ease: "back.out(2.2)" }, 20.96);
+      tl.fromTo("#s5-p1", { attr: { cx: 700 }, opacity: 0 }, { attr: { cx: 960 }, opacity: 1, duration: 0.4, ease: "power1.in" }, 21.2);
+      tl.to("#s5-chunks .card", { x: 400, y: 60, scale: 0.3, opacity: 0, duration: 0.5, stagger: 0.12, ease: "power2.in" }, 21.4);
+      tl.to("#s5-model", { boxShadow: "0 0 44px rgba(59,108,255,0.55), inset 0 0 18px rgba(59,108,255,0.16)", duration: 0.4 }, 21.9);
+      // answer types out
+      const answer = "Refunds take 14 days";
+      for (let i = 1; i <= answer.length; i++) {
+        tl.set("#s5-ans-text", { textContent: answer.slice(0, i) }, 22.36 + i * 0.055);
+      }
+      tl.from("#s5-ans", { y: 50, opacity: 0, duration: 0.4, ease: "power3.out" }, 22.2);
+      tl.to("#s5-cite", { opacity: 1, y: 0, duration: 0.35 }, 23.3);
+      tl.to("#s5-notmem", { opacity: 1, duration: 0.4 }, 23.95);
+      tl.to("#s5-inner", { opacity: 0, duration: 0.3, ease: "power2.in" }, 25.0);
+
+      // ================= S6 (25.28 – 30) =================
+      tl.from("#s6-l1", { y: 60, opacity: 0, duration: 0.5, ease: "power4.out" }, 25.28);
+      tl.from("#s6-l2", { y: 60, opacity: 0, duration: 0.5, ease: "power4.out" }, 26.7);
+      tl.to("#s6-halo", { color: "#7fd8ff", textShadow: "0 0 34px rgba(38,201,213,0.7)", duration: 0.5 }, 27.0);
+      tl.fromTo("#s6-chip", { opacity: 0, y: 24, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(2)" }, 27.6);
+      tl.to("#s6-l1", { x: 6, duration: 0.07, repeat: 3, yoyo: true, ease: "none" }, 27.04);
+      tl.fromTo("#s6-chip", { filter: "brightness(1)" }, { filter: "brightness(1.35)", duration: 0.35, yoyo: true, repeat: 1 }, 28.2);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
