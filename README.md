@@ -2,11 +2,11 @@
 
 **Tech Glow Motion — AI/tech motion-graphics explainer videos: dark navy space, neon-bordered cards wired into node diagrams, light pulses racing along the connectors, gradient Space Grotesk type. Made end-to-end by your AI agent.**
 
+![Tech Glow Motion demo](demo/rag-explainer.gif)
+
+*15-second demo — "How RAG stops AI from making things up" — built by the skill end-to-end: word-synced narration, captions, node-diagram beats. The full 1080p MP4 is in [`demo/rag-explainer.mp4`](demo/rag-explainer.mp4).*
+
 Give an agent a topic. It writes the script, produces (or receives) your voiceover with word-level timings, builds the animation as a word-synced HyperFrames composition, checks it, reviews the frames, and delivers a finished 1080p MP4.
-
-## Demo
-
-See `demo/` — a 30-second explainer ("How RAG stops AI from making things up"), 1080p, with word-synced narration, captions and scene beats.
 
 ## Voiceover — your voice, always
 
@@ -61,7 +61,8 @@ tech-glow-motion/
 │   ├── index-template.html           the verified composition template (copy + retime)
 │   └── fonts/                        Space Grotesk + Inter (local, @font-face ready)
 └── demo/
-    └── rag-explainer.mp4             a finished 30s episode rendered with this skill
+    ├── rag-explainer.gif            15s animated demo (the README header)
+    └── rag-explainer.mp4            full 1080p demo rendered with this skill
 ```
 
 ## Licence
