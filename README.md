@@ -42,6 +42,8 @@ Copy or clone this repo into your skills directory:
 
 The agent picks it up automatically and loads it whenever you ask for a tech glow explainer.
 
+> **If that looks difficult** — the easy way is to just copy this GitHub repo link, paste it into your AI agent, and say: *"Please install this skill for me from this repo."* It will clone it to the right place and wire everything up for you.
+
 ## Requirements
 
 - A working [HyperFrames](https://hyperframes.dev) install (`npx hyperframes check` must run).
